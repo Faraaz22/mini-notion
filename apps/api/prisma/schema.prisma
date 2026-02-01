@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                  Int               @id @default(autoincrement())
+  createdAt           DateTime          @default(now())
+  email               String            @unique
+  hashedPassword      String
+  hashedAccessToken   String?
+  hashedRefreshToken  String?
+  name                String?
+  refreshTokenExpires DateTime?
+  age                 Int?
+  pages               Page[]      
+  workspace           Workspace[]      
+  workspaceMember          WorkspaceMember[]
+  googleaccount       GoogleAccount[]
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+model Workspace {
+  id          String            @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  // who created it
+  ownerId     Int
+  owner       User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  members     WorkspaceMember[]
+  pages       Page[]
+}
+
+model WorkspaceMember {
+  id          String        @id @default(uuid())
+  workspaceId String
+  userId      Int
+  role        WorkspaceRole @default(MEMBER)
+  joinedAt    DateTime      @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+}
+
+
+
+model Page {
+id String @id @default(uuid())
+title String
+ownerId Int? // personal owner (if not in workspace)
+owner User? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+workspaceId String?
+workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+blocks Block[]
+content Json @default("{}")
+version Int @default(1)
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  pageId    String
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  position  Int
+  content   Json
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@unique([pageId, position])
+}
+
+model GoogleAccount {
+  id           String   @id @default(cuid())
+  userId       Int      @unique
+  accessToken  String
+  refreshToken String
+  expiresAt    DateTime
+  scope        String // calendar + gmail scopes
+  user         User     @relation(fields: [userId], references: [id])
+}
