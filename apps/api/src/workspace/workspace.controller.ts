@@ -3,6 +3,7 @@ import { WorkspaceService } from './workspace.service';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto';
 import { UpdateWorkspaceDto } from './dto/update-workspace.dto';
 import { AddMemberDto } from './dto/add-member.dto';
+import { InviteByEmailDto } from './dto/invite-by-email.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { GetUser } from '../auth/decorators/get-user.decorator';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
@@ -53,7 +54,29 @@ export class WorkspaceController {
     return this.workspaceService.update(userId, workspaceId, dto);
   }
 
-  // Add member to workspace (OWNER / ADMIN)
+  // Invite member by email (OWNER / ADMIN) 
+  @Post(':id/members/invite')
+  @ApiOperation({ summary: 'Invite a user to the workspace by email' })
+  @ApiBody({ type: InviteByEmailDto })
+  inviteByEmail(
+    @GetUser('sub') userId: number,
+    @Param('id') workspaceId: string,
+    @Body() dto: InviteByEmailDto,
+  ) {
+    return this.workspaceService.addMemberByEmail(userId, workspaceId, dto);
+  }
+
+  
+  @Get(':id/members')
+  @ApiOperation({ summary: 'List workspace members' })
+  getMembers(
+    @GetUser('sub') userId: number,
+    @Param('id') workspaceId: string,
+  ) {
+    return this.workspaceService.getMembers(userId, workspaceId);
+  }
+
+  // Add member by userId (OWNER / ADMIN)
   @Post(':id/members')
   @ApiOperation({ summary: 'Add a member to a workspace' })
   @ApiBody({ type: AddMemberDto })
@@ -65,7 +88,7 @@ export class WorkspaceController {
     return this.workspaceService.addMember(userId, workspaceId, dto);
   }
 
-  // Remove member from workspace (OWNER / ADMIN)
+  // Remove member from workspace (OWNER / ADMIN) – must be before Delete(':id')
   @Delete(':id/members/:memberId')
   removeMember(
     @GetUser('sub') userId: number,
@@ -77,5 +100,15 @@ export class WorkspaceController {
       workspaceId,
       Number(memberId),
     );
-}
+  }
+
+  // Delete workspace (OWNER only)
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete a workspace' })
+  delete(
+    @GetUser('sub') userId: number,
+    @Param('id') workspaceId: string,
+  ) {
+    return this.workspaceService.delete(userId, workspaceId);
+  }
 }

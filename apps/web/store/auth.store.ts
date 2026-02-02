@@ -6,7 +6,9 @@ import { setAuthToken } from "@/lib/auth-token";
 type User = {
 	id: number;
 	name?: string;
+	fullName?: string;
 	email?: string;
+	age?: number;
 };
 
 type AuthState = {

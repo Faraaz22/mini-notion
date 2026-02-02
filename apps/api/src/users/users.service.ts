@@ -12,9 +12,12 @@ export class UsersService {
         private config: ConfigService,) { }
 
     async update(userId: number, dto: UpdateUserDto): Promise<UserResponseDto> {
+        const data: { name?: string; age?: number } = {};
+        if (dto.fullName !== undefined) data.name = dto.fullName;
+        if (dto.age !== undefined) data.age = dto.age;
         const user = await this.prisma.user.update({
             where: { id: userId },
-            data: dto,
+            data,
             select: {
                 id: true,
                 email: true,

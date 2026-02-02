@@ -5,6 +5,8 @@ export type User = {
   id: number;
   email: string;
   name?: string;
+  fullName?: string; // API returns fullName
+  age?: number;
   username?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -53,10 +55,11 @@ export const useUserStore = create<UserState>((set, get) => ({
     try {
       const res = await api.get<User>(`/users/list/${id}`);
 
+      const normalized = { ...res.data, name: (res.data as User).fullName ?? (res.data as User).name };
       const users = get().users;
       const updated = users.some(u => u.id === id)
-        ? users.map(u => (u.id === id ? res.data : u))
-        : [...users, res.data];
+        ? users.map(u => (u.id === id ? normalized : u))
+        : [...users, normalized];
 
       set({ users: updated });
       return res.data;
@@ -70,16 +73,22 @@ export const useUserStore = create<UserState>((set, get) => ({
     }
   },
 
-  // PATCH /users/me
+  // PATCH /users/me - API expects fullName, not name
   updateMe: async (data) => {
     set({ isLoading: true, error: null });
     try {
-      const res = await api.patch<User>("/users/me", data);
+      const payload = { ...data } as Record<string, unknown>;
+      if (payload.name !== undefined) {
+        payload.fullName = payload.name;
+        delete payload.name;
+      }
+      const res = await api.patch<User>("/users/me", payload);
       set({ currentUser: res.data });
 
       // keep list in sync if needed
+      const normalized = { ...res.data, name: (res.data as User).fullName ?? (res.data as User).name };
       const users = get().users.map(u =>
-        u.id === res.data.id ? res.data : u
+        u.id === res.data.id ? normalized : u
       );
       set({ users });
 

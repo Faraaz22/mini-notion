@@ -1,8 +1,8 @@
 "use client";
 
-import { PageHeader } from "../components/page-headers";
-import { PageEmptyState } from "../components/page-empty";
-import { RichTextEditor } from "../components/text-editor";
+import { PageHeader } from "../../../../../components/page-headers";
+import { PageEmptyState } from "../../../../../components/page-empty";
+import { RichTextEditor } from "../../../../../components/text-editor";
 import { usePageStore } from "@/store/page.store";
 import { useRouter, useParams } from "next/navigation";
 import { useMemo, useEffect } from "react";

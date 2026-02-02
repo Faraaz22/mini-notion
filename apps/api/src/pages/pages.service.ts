@@ -56,7 +56,7 @@ if (!page) throw new NotFoundException('Page Not Found');
 
 
 if (page.workspaceId) {
-await this.perms.ensureUserHasRole(userId, page.workspaceId, 'ADMIN');
+await this.perms.ensureUserHasRole(userId, page.workspaceId, 'MEMBER');
 } else {
 if (page.ownerId !== userId) throw new ForbiddenException('Access Denied');
 }

@@ -8,8 +8,8 @@ import {
 } from "@/components/ui/sidebar";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import { useParams } from "next/navigation";
+import { Plus, Users } from "lucide-react";
+import { useParams, usePathname } from "next/navigation";
 import { useWorkspaceStore } from "@/store/workspace.store";
 import { useEffect } from "react";
 import { usePageStore } from "@/store/page.store";
@@ -21,7 +21,9 @@ export default function WorkspaceLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { workspaceId, pageId } = useParams<{workspaceId: string; pageId?: string;}>();
+  const { workspaceId, pageId } = useParams<{ workspaceId: string; pageId?: string }>();
+  const pathname = usePathname();
+  const isMembersPage = pathname?.includes("/members");
 const { fetchWorkspace, workspaces } = useWorkspaceStore();
 const {fetchPages, createPage, pages} = usePageStore()
 const router = useRouter();
@@ -49,16 +51,29 @@ const workspace = workspaces.find((w) => w.id === workspaceId);
         {/* Sidebar */}
         <Sidebar>
           <SidebarHeader className="p-4 border-b">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold truncate">{workspace.name}</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold truncate flex-1 min-w-0">{workspace.name}</h2>
               <Button
                 size="icon"
                 variant="ghost"
                 onClick={handleCreatePage}
+                title="New page"
               >
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
+            <Link
+              href={`/workspace/${workspaceId}/members`}
+              className={clsx(
+                "flex items-center gap-2 mt-3 px-2 py-1.5 rounded-md text-sm transition-colors",
+                isMembersPage
+                  ? "bg-muted font-medium"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              <Users className="h-4 w-4 shrink-0" />
+              Members
+            </Link>
           </SidebarHeader>
 
           <SidebarContent className="p-4 text-sm text-muted-foreground">

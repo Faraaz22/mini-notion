@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
+import { APP_CONFIG } from "@/lib/app-config"
 
 
 export default function HomePage() {
@@ -11,7 +12,7 @@ export default function HomePage() {
           <div className="h-8 w-8 rounded-md bg-black dark:bg-white flex items-center justify-center text-white dark:text-black font-serif text-lg">
             N
           </div>
-          <span className="font-semibold tracking-tight">Notion</span>
+          <span className="font-semibold tracking-tight">{APP_CONFIG.name}</span>
         </div>
         <div className="flex items-center gap-4">
           <Link href="/dashboard">
@@ -33,16 +34,15 @@ export default function HomePage() {
       
       <main className="flex-1 flex flex-col items-center justify-center text-center px-4 pb-20 pt-10">
         <h1 className="font-bold text-5xl sm:text-6xl md:text-7xl tracking-tight mb-6 max-w-4xl">
-          Write, plan, share.<br />
-          With AI at your side.
+          {APP_CONFIG.tagline}
         </h1>
-        <p className="text-xl sm:text-2xl text-muted-foreground mb-8 max-w-2xl font-medium">
-          Notion is the connected workspace where better, faster work happens.
-        </p>
+        {/* <p className="text-xl sm:text-2xl text-muted-foreground mb-8 max-w-2xl font-medium">
+{APP_CONFIG.shortTagline}
+        </p> */}
         <div className="flex flex-col sm:flex-row gap-4">
           <Link href="/register">
             <Button size="lg" className="h-12 px-8 text-lg bg-black text-white hover:bg-black/80 dark:bg-white dark:text-black dark:hover:bg-white/90">
-              Get Notion free <ArrowRight className="ml-2 h-5 w-5" />
+              Get {APP_CONFIG.name} free <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </Link>
           <Link href="/dashboard">
