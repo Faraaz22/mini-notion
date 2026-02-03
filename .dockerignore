@@ -1,0 +1,29 @@
+# Dependencies and build outputs
+node_modules
+**/node_modules
+.next
+**/.next
+dist
+**/dist
+.turbo
+**/.turbo
+
+# Env and secrets (use env_file or runtime env in Docker)
+.env
+.env.*
+!.env.example
+
+# Git and IDE
+.git
+.gitignore
+.cursor
+.vscode
+*.md
+!README.md
+
+# Tests and misc
+**/*.spec.ts
+**/*.test.ts
+**/coverage
+*.log
+.DS_Store
