@@ -9,9 +9,17 @@ const cookieParser = require('cookie-parser');
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   
-  // Enable CORS with credentials
+  // Enable CORS with credentials (allow multiple origins for dev + production)
+  const frontendUrls = process.env.FRONTEND_URL
+    ? process.env.FRONTEND_URL.split(',').map((u) => u.trim()).filter(Boolean)
+    : [];
+  const origins = frontendUrls.length > 0 ? frontendUrls : ['http://localhost:3000'];
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: (requestOrigin, callback) => {
+      if (!requestOrigin) return callback(null, true);
+      const allowed = origins.some((o) => requestOrigin === o || requestOrigin === o.replace(/\/$/, ''));
+      callback(null, allowed ? requestOrigin : false);
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

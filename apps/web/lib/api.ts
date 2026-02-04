@@ -1,14 +1,16 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { getAuthToken } from "@/lib/auth-token";
+import { getApiUrl } from "@/lib/app-url";
 
 export const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000",
+  baseURL: getApiUrl(),
   withCredentials: true, // Important for cookies
 });
 
-// Request interceptor: attach access token to every request
+// Request interceptor: attach access token and runtime baseURL
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    config.baseURL = getApiUrl();
     const token = getAuthToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -63,7 +65,7 @@ api.interceptors.response.use(
       try {
         // Try to refresh token (refresh token is in httpOnly cookie)
         const response = await axios.post(
-          `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/auth/refresh`,
+          `${getApiUrl()}/auth/refresh`,
           {},
           { withCredentials: true }
         );

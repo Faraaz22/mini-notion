@@ -2,6 +2,7 @@ import { create } from "zustand";
 import axios from "axios";
 import { api } from "@/lib/api";
 import { setAuthToken } from "@/lib/auth-token";
+import { getApiUrl } from "@/lib/app-url";
 
 type User = {
 	id: number;
@@ -61,10 +62,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     },
 
     initAuth: async () => {
-        const baseURL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
         try {
             const res = await axios.post(
-                `${baseURL}/auth/refresh`,
+                `${getApiUrl()}/auth/refresh`,
                 {},
                 { withCredentials: true }
             );
